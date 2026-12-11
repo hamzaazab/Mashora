@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توزيع الأسماء ومتابعتها</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f4;--surface:#ffffff;--ink:#14212b;--muted:#5d6e7a;--line:#d5dee3;
+  --a1:#0f766e;--a1s:#d7f0ec;--a2:#b45309;--a2s:#fbe9d3;--danger:#b42318;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171d;--surface:#17232b;--ink:#e8eff3;--muted:#98a9b4;--line:#2a3a45;
+    --a1:#4fd1c0;--a1s:#143a38;--a2:#f2b36b;--a2s:#3d2a12;--danger:#ff8a7d;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f171d;--surface:#17232b;--ink:#e8eff3;--muted:#98a9b4;--line:#2a3a45;
+  --a1:#4fd1c0;--a1s:#143a38;--a2:#f2b36b;--a2s:#3d2a12;--danger:#ff8a7d;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",Tahoma,"Segoe UI",sans-serif;line-height:1.6}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:1.6rem;font-weight:800;margin:0 0 4px}
+h2{font-size:1.05rem;font-weight:800;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 14px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.sync-badge.live{border-color:var(--a1);background:var(--a1s);color:var(--a1)}
+.sync-badge.err{border-color:var(--danger);color:var(--danger)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.setup{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:720px){.setup{grid-template-columns:1fr}}
+textarea,input[type=text],select{
+  width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px}
+button.primary{background:var(--a1);border-color:var(--a1);color:#fff;font-weight:600}
+:root[data-theme="dark"] button.primary{color:#062b28}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.primary{color:#062b28}}
+button.ghost{background:transparent}
+button.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.people-edit{display:grid;gap:6px;margin-bottom:10px}
+.pe{display:flex;gap:6px}
+.pe button{padding:6px 10px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:1.4rem;line-height:1.2}
+.stat span{color:var(--muted);font-size:.85rem}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+@media(max-width:400px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card header{padding:12px 14px;border-bottom:1px solid var(--line)}
+.card .nm{font-weight:800;font-size:1.1rem;border:0;background:transparent;padding:0;width:100%}
+.meta{color:var(--muted);font-size:.85rem;margin-top:2px}
+.bar{height:8px;background:var(--bg);border-radius:6px;margin-top:8px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b1{background:var(--a1)}
+.bar .b2{background:var(--a2)}
+.item{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.item:last-of-type{border-bottom:0}
+.item.done .iname{opacity:.6}
+.iname{border:0;background:transparent;padding:2px 0;font-weight:600;width:100%}
+.tools{display:flex;gap:6px;align-items:center}
+.tools select{width:auto;padding:3px 6px;font-size:.8rem;max-width:110px}
+.tools button{padding:2px 8px;line-height:1.4}
+.checks{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 12px 3px 10px;cursor:pointer;font-size:.88rem;user-select:none}
+.chk input{accent-color:var(--a1);width:16px;height:16px;margin:0}
+.chk.on1{background:var(--a1s);border-color:var(--a1);color:var(--a1)}
+.chk.on2{background:var(--a2s);border-color:var(--a2);color:var(--a2)}
+.chk.on2 input{accent-color:var(--a2)}
+.empty{padding:16px 14px;color:var(--muted)}
+.add{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.hint{color:var(--muted);font-size:.85rem;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.tabs a{padding:8px 18px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--a1);border-bottom-color:var(--a1)}
+.mash{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
+@media(max-width:720px){.mash{grid-template-columns:1fr}}
+.mash h2{font-size:1.25rem;margin-bottom:14px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:600;margin-bottom:4px}
+.fld textarea{min-height:90px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top-bar">
+    <div>
+      <h1>توزيع الأسماء ومتابعتها</h1>
+      <p class="sub">وزّع الأسماء عشوائيًا، وكل شخص يعلّم على اللي خلصه على مرحلتين: أكّدت عليه شخصيًا، وهيجيب حد معاه.</p>
+    </div>
+    <div class="top-actions">
+      <span id="sync-status" class="sync-badge">وضع محلي</span>
+      <button class="primary" id="sync-btn">مزامنة الآن</button>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="الصفحات">
+    <a href="#distribution" id="tab-dist" class="on">توزيع الأسماء</a>
+    <a href="#consultation" id="tab-mash">مشورة</a>
+  </nav>
+
+  <div id="view-dist">
+  <section class="setup">
+    <div class="panel">
+      <h2>الأسماء</h2>
+      <textarea id="names" placeholder="اكتب أو الصق الأسماء، اسم في كل سطر"></textarea>
+      <div class="row-actions">
+        <button class="primary" id="go">وزّع عشوائيًا</button>
+        <button class="ghost" id="reshuffle">إعادة توزيع الكل</button>
+        <button class="ghost" id="fill">حطّ الأسماء الجاهزة في الخانة</button>
+        <button class="ghost" id="clearall">مسح كل التوزيع</button>
+      </div>
+      <p class="hint">القائمة جاهزة، تقدر تضيف أو تحذف أو تعدّل أي اسم فيها قبل ما تضغط توزيع. الأسماء الجديدة بتتوزع عشوائيًا على الأقل عددًا عشان التوزيع يفضل متساوي. «إعادة توزيع الكل» بتخلط كل الأسماء وتمسح العلامات.</p>
+    </div>
+    <div class="panel">
+      <h2>الأشخاص اللي بيتوزع عليهم</h2>
+      <div class="people-edit" id="pedit"></div>
+      <div class="pe"><input type="text" id="newp" placeholder="اسم شخص جديد"><button id="addp">إضافة</button></div>
+    </div>
+  </section>
+
+  <div class="stats" id="stats"></div>
+  <div class="cards" id="cards"></div>
+  </div>
+
+  <div id="view-mash" hidden>
+    <div class="mash">
+      <section class="panel">
+        <h2>اللقاء السابق</h2>
+        <div class="fld"><label for="p_mobayyin">المبين</label><input type="text" id="p_mobayyin" data-mf="p_mobayyin"></div>
+        <div class="fld"><label for="p_bayan">البيان</label><input type="text" id="p_bayan" data-mf="p_bayan"></div>
+        <div class="fld"><label for="p_adad">العدد</label><input type="text" inputmode="numeric" id="p_adad" data-mf="p_adad"></div>
+        <div class="fld"><label for="p_ikram">الإكرام</label><input type="text" id="p_ikram" data-mf="p_ikram"></div>
+        <div class="fld"><label for="p_modda">مدة البيان</label><input type="text" id="p_modda" data-mf="p_modda"></div>
+        <div class="fld"><label for="p_notes">ملاحظات</label><textarea id="p_notes" data-mf="p_notes"></textarea></div>
+      </section>
+      <section class="panel">
+        <h2>اللقاء القادم</h2>
+        <div class="fld"><label for="n_mobayyin">المبين</label><input type="text" id="n_mobayyin" data-mf="n_mobayyin"></div>
+        <div class="fld"><label for="n_bayan">البيان</label><input type="text" id="n_bayan" data-mf="n_bayan"></div>
+        <div class="fld"><label for="n_ikram">الإكرام</label><input type="text" id="n_ikram" data-mf="n_ikram"></div>
+        <div class="fld"><label for="n_khidma">الخدمة</label><input type="text" id="n_khidma" data-mf="n_khidma"></div>
+        <div class="fld"><label for="n_notes">ملاحظات</label><textarea id="n_notes" data-mf="n_notes"></textarea></div>
+      </section>
+    </div>
+    <p class="hint">البيانات بتتحفظ محليًا ويمكن مزامنتها مع المجموعة عبر زر «مزامنة الآن».</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  // ضع مفتاح X-Master-Key الخاص بك من حساب JSONBin.io مكان YOUR_X_MASTER_KEY
+  var BIN_ID = '6b1b367575de94618d5217a5';
+  var API_KEY = 'YOUR_X_MASTER_KEY';
+  var ENDPOINT = 'https://api.jsonbin.io/v3/b/' + BIN_ID;
+
+  var KEY='name-dist-v1', MK='mashwara-v1';
+  var state={people:[
+    {id:'p1',name:'يوسف عبد المعطي'},{id:'p2',name:'ابراهيم عزب'},{id:'p3',name:'حمزه عزب'},
+    {id:'p4',name:'سيف'},{id:'p5',name:'بحراوي'}],items:[]};
+  var mash={};
+
+  try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&s.people&&s.items)state=s;}}catch(e){}
+  try{mash=JSON.parse(localStorage.getItem(MK))||{};}catch(e){mash={};}
+
+  var hasBin = BIN_ID.trim().length > 0 && API_KEY.trim().length > 0 && API_KEY.indexOf('YOUR_X_MASTER_KEY') === -1;
+  var statusEl = document.getElementById('sync-status');
+
+  function setStatus(msg, cls){
+    if(!statusEl)return;
+    statusEl.textContent = msg;
+    statusEl.className = 'sync-badge' + (cls ? ' ' + cls : '');
+  }
+
+  function saveLocal(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+    try{localStorage.setItem(MK,JSON.stringify(mash));}catch(e){}
+  }
+
+  function applyCloudData(record){
+    if(!record || typeof record !== 'object')return;
+    if(record.state && Array.isArray(record.state.people) && Array.isArray(record.state.items)){
+      state = record.state;
+    }
+    if(record.mash && typeof record.mash === 'object'){
+      mash = record.mash;
+    }
+    saveLocal();
+    render();
+    document.querySelectorAll('[data-mf]').forEach(function(el){
+      var k = el.getAttribute('data-mf');
+      if(document.activeElement !== el) el.value = mash[k] || '';
+    });
+  }
+
+  function parseJsonResponse(res){
+    return res.text().then(function(txt){
+      var parsed = null;
+      try{ parsed = txt ? JSON.parse(txt) : null; }catch(e){
+        throw new Error('استجابة غير صالحة من الخادم');
+      }
+      if(!res.ok){
+        var msg = (parsed && parsed.message) ? parsed.message : ('HTTP ' + res.status);
+        throw new Error(msg);
+      }
+      return parsed;
+    });
+  }
+
+  function pullFromCloud(){
+    if(!hasBin){ setStatus('محلي فقط · أضف API_KEY', ''); return; }
+    setStatus('جاري السحب…', '');
+    fetch(ENDPOINT + '/latest', {
+      method: 'GET',
+      headers: { 'X-Master-Key': API_KEY.trim() }
+    })
+    .then(parseJsonResponse)
+    .then(function(json){
+      var rec = json && json.record;
+      if(rec && (rec.state || rec.mash)){
+        applyCloudData(rec);
+        setStatus('متصل بالسحابة', 'live');
+      } else {
+        pushToCloud();
+      }
+    })
+    .catch(function(err){
+      setStatus(err && err.message ? err.message : 'تعذر الاتصال بـ JSONBin', 'err');
+    });
+  }
+
+  function pushToCloud(){
+    saveLocal();
+    if(!hasBin){ setStatus('محلي فقط · أضف API_KEY', ''); return; }
+    setStatus('جاري الحفظ…', '');
+    var payload = JSON.stringify({
+      state: state,
+      mash: mash,
+      updatedAt: Date.now()
+    });
+    fetch(ENDPOINT, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': API_KEY.trim()
+      },
+      body: payload
+    })
+    .then(parseJsonResponse)
+    .then(function(){ setStatus('تمت المزامنة ✓', 'live'); })
+    .catch(function(err){
+      setStatus(err && err.message ? err.message : 'فشل الحفظ السحابي', 'err');
+    });
+  }
+
+  function uid(){return Math.random().toString(36).slice(2,9);}
+  function n(x){return x.toLocaleString('ar-EG');}
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function $(s){return document.querySelector(s);}
+
+  function counts(){var c={};state.people.forEach(function(p){c[p.id]=0;});state.items.forEach(function(it){if(c[it.pid]!==undefined)c[it.pid]++;});return c;}
+  function pickLeast(){
+    var c=counts(),min=Infinity;
+    state.people.forEach(function(p){if(c[p.id]<min)min=c[p.id];});
+    var pool=state.people.filter(function(p){return c[p.id]===min;});
+    return pool[Math.floor(Math.random()*pool.length)].id;
+  }
+  function distribute(list){
+    if(!state.people.length)return;
+    shuffle(list.slice()).forEach(function(nm){state.items.push({id:uid(),name:nm,pid:pickLeast(),s1:false,s2:false});});
+  }
+
+  var armed=null;
+  function arm(key,btn,label){
+    if(armed===key){armed=null;btn.classList.remove('armed');if(btn.dataset.orig)btn.textContent=btn.dataset.orig;return true;}
+    armed=key;btn.dataset.orig=btn.textContent;btn.classList.add('armed');btn.textContent=label;
+    setTimeout(function(){if(armed===key){armed=null;btn.classList.remove('armed');btn.textContent=btn.dataset.orig;}},3500);
+    return false;
+  }
+
+  function render(){
+    $('#pedit').innerHTML=state.people.map(function(p){
+      return '<div class="pe"><input type="text" data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="اسم الشخص">'+
+        '<button class="ghost" data-delp="'+p.id+'" title="حذف الشخص">حذف</button></div>';
+    }).join('');
+    var tot=state.items.length,a=state.items.filter(function(i){return i.s1;}).length,b=state.items.filter(function(i){return i.s2;}).length;
+    $('#stats').innerHTML=
+      '<div class="stat"><b>'+n(tot)+'</b><span>إجمالي الأسماء</span></div>'+
+      '<div class="stat"><b style="color:var(--a1)">'+n(a)+'</b><span>اتأكد عليهم شخصيًا</span></div>'+
+      '<div class="stat"><b style="color:var(--a2)">'+n(b)+'</b><span>هيجيبوا حد معاهم</span></div>';
+    $('#cards').innerHTML=state.people.map(function(p){
+      var its=state.items.filter(function(i){return i.pid===p.id;});
+      var t=its.length,d1=its.filter(function(i){return i.s1;}).length,d2=its.filter(function(i){return i.s2;}).length;
+      var others=state.people.filter(function(q){return q.id!==p.id;});
+      var rows=its.length?its.map(function(i){
+        return '<div class="item'+(i.s1&&i.s2?' done':'')+'">'+
+          '<input class="iname" type="text" data-iname="'+i.id+'" value="'+esc(i.name)+'" aria-label="اسم">'+
+          '<div class="tools">'+
+            (others.length?'<select data-move="'+i.id+'" aria-label="نقل إلى"><option value="">نقل إلى…</option>'+others.map(function(q){return '<option value="'+q.id+'">'+esc(q.name)+'</option>';}).join('')+'</select>':'')+
+            '<button class="ghost" data-deli="'+i.id+'" title="حذف الاسم" aria-label="حذف الاسم">✕</button></div>'+
+          '<div class="checks">'+
+            '<label class="chk'+(i.s1?' on1':'')+'"><input type="checkbox" data-s1="'+i.id+'"'+(i.s1?' checked':'')+'>أكّدت عليه شخصيًا</label>'+
+            '<label class="chk'+(i.s2?' on2':'')+'"><input type="checkbox" data-s2="'+i.id+'"'+(i.s2?' checked':'')+'>هيجيب حد معاه</label>'+
+          '</div></div>';
+      }).join(''):'<div class="empty">مفيش أسماء متوزعة على الشخص ده لسه.</div>';
+      return '<article class="card"><header>'+
+        '<input class="nm" type="text" data-pname="'+p.id+'" value="'+esc(p.name)+'" aria-label="اسم الشخص">'+
+        '<div class="meta">'+n(t)+' اسم · تأكيد شخصي '+n(d1)+' · هيجيبوا حد '+n(d2)+'</div>'+
+        '<div class="bar" aria-hidden="true"><i class="b1" style="width:'+(t?d1/t*100:0)+'%"></i><i class="b2" style="width:'+(t?Math.max(0,Math.min(d2,t-d1)/t*100):0)+'%"></i></div>'+
+        '</header>'+rows+
+        '<div class="add"><input type="text" data-addin="'+p.id+'" placeholder="أضف اسم لـ '+esc(p.name)+'"><button data-addbtn="'+p.id+'">إضافة</button></div>'+
+        '</article>';
+    }).join('');
+  }
+
+  function find(id){return state.items.filter(function(i){return i.id===id;})[0];}
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.id==='sync-btn'){ pushToCloud(); return; }
+    if(t.id==='go'){
+      var list=$('#names').value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+      if(!list.length||!state.people.length)return;
+      distribute(list);$('#names').value='';saveLocal();render();return;
+    }
+    if(t.id==='reshuffle'){
+      if(!arm('reshuffle',t,'اضغط تاني للتأكيد'))return;
+      var names=state.items.map(function(i){return i.name;});state.items=[];distribute(names);saveLocal();render();return;
+    }
+    if(t.id==='fill'){$('#names').value=DEFAULT_NAMES.join('\n');return;}
+    if(t.id==='clearall'){
+      if(!arm('clearall',t,'اضغط تاني للتأكيد'))return;
+      state.items=[];saveLocal();render();return;
+    }
+    if(t.id==='addp'){
+      var v=$('#newp').value.trim();if(!v)return;
+      state.people.push({id:uid(),name:v});$('#newp').value='';saveLocal();render();return;
+    }
+    var dp=t.getAttribute&&t.getAttribute('data-delp');
+    if(dp){
+      if(!arm('dp'+dp,t,'تأكيد؟'))return;
+      var mine=state.items.filter(function(i){return i.pid===dp;});
+      state.people=state.people.filter(function(p){return p.id!==dp;});
+      state.items=state.items.filter(function(i){return i.pid!==dp;});
+      if(state.people.length){shuffle(mine).forEach(function(i){i.pid=pickLeast();state.items.push(i);});}
+      saveLocal();render();return;
+    }
+    var di=t.getAttribute&&t.getAttribute('data-deli');
+    if(di){state.items=state.items.filter(function(i){return i.id!==di;});saveLocal();render();return;}
+    var ab=t.getAttribute&&t.getAttribute('data-addbtn');
+    if(ab){addTo(ab);}
+  });
+
+  function addTo(pid){
+    var inp=document.querySelector('[data-addin="'+pid+'"]');if(!inp)return;
+    var v=inp.value.trim();if(!v)return;
+    state.items.push({id:uid(),name:v,pid:pid,s1:false,s2:false});saveLocal();render();
+  }
+
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      var t=e.target;
+      if(t.id==='newp'){$('#addp').click();}
+      else if(t.getAttribute&&t.getAttribute('data-addin')){addTo(t.getAttribute('data-addin'));}
+      else if(t.getAttribute&&(t.getAttribute('data-iname')||t.getAttribute('data-pname'))){t.blur();}
+    }
+  });
+
+  document.addEventListener('change',function(e){
+    var t=e.target,g=function(k){return t.getAttribute(k);};
+    var id;
+    if((id=g('data-s1'))){var i=find(id);if(i){i.s1=t.checked;saveLocal();render();}return;}
+    if((id=g('data-s2'))){var j=find(id);if(j){j.s2=t.checked;saveLocal();render();}return;}
+    if((id=g('data-move'))){if(t.value){var k=find(id);if(k){k.pid=t.value;saveLocal();render();}}return;}
+    if((id=g('data-iname'))){var m=find(id);var v=t.value.trim();if(m&&v){m.name=v;saveLocal();}render();return;}
+    if((id=g('data-pname'))){
+      var v2=t.value.trim();
+      state.people.forEach(function(p){if(p.id===id&&v2)p.name=v2;});saveLocal();render();
+    }
+  });
+
+  var DEFAULT_NAMES=['زلحة','بهاء','براء','أنس','هواري','فارس فاروق','عمر فاروق','زياد ممدوح','كريم ساهر','حازم ساهر','يوسف ساهر','يس ساهر','محمود محمد','مبروك','عبدالرحمن أبو بكر','سيف','اسلام','الدكتور','مروان','ابراهيم قريب بهاء','مروان الزينى','فان ديك','على بحراوى','يوسف كرم','محمد عبد الكريم','بلال','ثروت','محمد سيد','زياد','على ناصر'];
+  if(!state.items.length)$('#names').value=DEFAULT_NAMES.join('\n');
+
+  document.querySelectorAll('[data-mf]').forEach(function(el){
+    var k=el.getAttribute('data-mf');
+    if(mash[k])el.value=mash[k];
+    el.addEventListener('input',function(){
+      mash[k]=el.value;
+      saveLocal();
+    });
+  });
+
+  function showTab(){
+    var m=location.hash==='#consultation';
+    $('#view-dist').hidden=m;$('#view-mash').hidden=!m;
+    $('#tab-dist').classList.toggle('on',!m);$('#tab-mash').classList.toggle('on',m);
+  }
+  window.addEventListener('hashchange',showTab);
+  showTab();
+
+  render();
+  pullFromCloud();
+})();
+</script>
+</body>
+</html>
